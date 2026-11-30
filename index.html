@@ -1054,7 +1054,7 @@
       });
       // 天區塊直接依 dayList[di] 日期+課表+快照重建（畫面區塊可能為舊日期，不足採信）
       var wkR=['日','一','二','三','四','五','六'];
-      var dday=dayList[di]; var dcR=wkR[dday.getDay()];
+      var dday=dayList[di].start; var dcR=wkR[dday.getDay()];
       var tm2=null; var tnv=(snapshot['teacherName']&&snapshot['teacherName'].v||'').trim().replace(/老師$/,'');
       if(tnv){ TLIST.forEach(function(k){ if(k.replace(/老師$/,'')===tnv) tm2=TIMETABLE[k]; }); }
       var snap2=snapshot;
