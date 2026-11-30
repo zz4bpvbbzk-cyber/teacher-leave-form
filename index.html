@@ -799,7 +799,16 @@
       var mi=parseInt(rec.m,10), di2=parseInt(rec.d,10);
       for(var di=0; di<DAY_DATES.length; di++){
         var dd2=DAY_DATES[di]; if(!dd2) continue;
-        if(dd2.m===mi && dd2.d===di2){ fillDay(di,rec); return; }
+        if(dd2.m===mi && dd2.d===di2){ if(fillDay(di,rec)) rec.__placed=true; return; }
+      }
+    });
+    // 收尾輪：日期已不在請假區間的紀錄（如先填 12/1 再改 11/30），依節次歸入新日期，日期欄同步改正
+    recs.forEach(function(rec){
+      if(rec.__placed) return;
+      for(var di=0; di<DAY_DATES.length; di++){
+        var dd3=DAY_DATES[di]; if(!dd3) continue;
+        rec.m=String(dd3.m); rec.d=String(dd3.d);
+        if(fillDay(di,rec)){ rec.__placed=true; return; }
       }
     });
   }
