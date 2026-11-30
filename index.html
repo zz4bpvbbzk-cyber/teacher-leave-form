@@ -1052,7 +1052,66 @@
         }
         el.parentNode.replaceChild(span,el);
       });
-      clone.querySelectorAll('.day-sec').forEach(function(sec,idx){ if(idx!==di && sec.parentNode) sec.parentNode.removeChild(sec); });
+      // 天區塊直接依 dayList[di] 日期+課表+快照重建（畫面區塊可能為舊日期，不足採信）
+      var wkR=['日','一','二','三','四','五','六'];
+      var dday=dayList[di]; var dcR=wkR[dday.getDay()];
+      var tm2=null; var tnv=(snapshot['teacherName']&&snapshot['teacherName'].v||'').trim().replace(/老師$/,'');
+      if(tnv){ TLIST.forEach(function(k){ if(k.replace(/老師$/,'')===tnv) tm2=TIMETABLE[k]; }); }
+      var snap2=snapshot;
+      var secHtml='<div class="day-sec"><div class="day-head">第 '+(di+1)+' 天：'+(dday.getMonth()+1)+' 月 '+dday.getDate()+' 日（週'+dcR+'）';
+      var courseRows='';
+      function spanV(v2,emptyU){ var t2=String(v2==null?'':v2); return t2!==''?('<span style="display:inline-block;min-width:1.6em;text-align:center;vertical-align:middle;line-height:1.4;">'+t2.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</span>'):('<span style="display:inline-block;min-width:1.6em;'+(emptyU?'':'')+'"></span>'); }
+      function mark(c2){ return '<span style="display:inline-block;width:12px;height:12px;border:1px solid #000;text-align:center;line-height:12px;font-size:9px;font-weight:700;padding:0;margin:2px 3px 0 0;box-sizing:border-box;vertical-align:top;background:'+(c2?'#000;color:#fff;':'#fff;')+'">'+(c2?'✓':'')+'</span>'; }
+      function snapRowFor(mv2,dv2,want){
+        for(var g=0;g<400;g++){ var b='c'+g+'_';
+          if(snap2[b+'m']===undefined&&snap2[b+'d']===undefined&&snap2[b+'period']===undefined) continue;
+          if(String(snap2[b+'m']?snap2[b+'m'].v:'')===String(mv2)&&String(snap2[b+'d']?snap2[b+'d'].v:'')===String(dv2)&&String(snap2[b+'period']?snap2[b+'period'].v:'')===want) return g; }
+        return -1;
+      }
+      var mvR=String(dday.getMonth()+1), dvR=String(dday.getDate());
+      var haveTab=false, dayTab2=null;
+      if(tm2){ dayTab2=tm2[dcR]||{}; haveTab=true;
+        var any=false;
+        for(var pp=0;pp<=7;pp++){ if(dayTab2[String(pp)]){ any=true; break; } }
+        if(!any){ secHtml+='（本日依課表無課，免填）'; haveTab=false; }
+      }
+      secHtml+='</div>';
+      if(haveTab&&tm2){
+        for(var pp2=0;pp2<=7;pp2++){
+          var cell2=dayTab2[String(pp2)]; if(!cell2) continue;
+          var parts2=String(cell2).split(' '); var wantP=(pp2===0?'晨間':'第'+pp2+'節');
+          var g2=snapRowFor(mvR,dvR,wantP);
+          var inc2=true,f1b=false,f2b=false,amt2='';
+          if(g2>=0){ var b3='c'+g2+'_';
+            if(snap2[b3+'inc']) inc2=!!snap2[b3+'inc'].c;
+            if(snap2[b3+'fee1']) f1b=!!snap2[b3+'fee1'].c;
+            if(snap2[b3+'fee2']) f2b=!!snap2[b3+'fee2'].c;
+            if(snap2[b3+'amt']) amt2=snap2[b3+'amt'].v||''; }
+          if(!inc2) continue; // 未勾印 → 不印
+          courseRows+='<tr><td class="ckcell">'+mark(true)+'</td><td>'+spanV(mvR)+'</td><td>'+spanV(dvR)+'</td><td>'+spanV('週'+dcR)+'</td><td>'+spanV(wantP)+'</td><td>'+spanV(parts2[1]||'')+'</td><td>'+spanV(parts2[0]||'')+'</td><td class="ckcell">'+mark(f1b)+'</td><td class="ckcell">'+mark(f2b)+'</td><td>'+spanV(amt2)+'</td><td class="sig-cell"></td></tr>';
+        }
+      } else if(!tm2){
+        // 手動模式（老師不在課表名單）：沿用快照中該日期的列
+        for(var g3=0;g3<400;g3++){ var b4='c'+g3+'_';
+          if(snap2[b4+'m']===undefined&&snap2[b4+'d']===undefined&&snap2[b4+'period']===undefined) continue;
+          if(String(snap2[b4+'m']?snap2[b4+'m'].v:'')!==mvR||String(snap2[b4+'d']?snap2[b4+'d'].v:'')!==dvR) continue;
+          var inc3=snap2[b4+'inc']?!!snap2[b4+'inc'].c:true; if(!inc3) continue;
+          function gv2(f2){ return snap2[f2]?(snap2[f2].v||''):''; }
+          courseRows+='<tr><td class="ckcell">'+mark(true)+'</td><td>'+spanV(mvR)+'</td><td>'+spanV(dvR)+'</td><td>'+spanV(gv2(b4+'w'))+'</td><td>'+spanV(gv2(b4+'period'))+'</td><td>'+spanV(gv2(b4+'class'))+'</td><td>'+spanV(gv2(b4+'subj'))+'</td><td class="ckcell">'+mark(!!(snap2[b4+'fee1']&&snap2[b4+'fee1'].c))+'</td><td class="ckcell">'+mark(!!(snap2[b4+'fee2']&&snap2[b4+'fee2'].c))+'</td><td>'+spanV(gv2(b4+'amt'))+'</td><td class="sig-cell"></td></tr>';
+        }
+        if(!courseRows){ for(var er=0;er<7;er++){ courseRows+='<tr><td class="ckcell">'+mark(true)+'</td><td>'+spanV(mvR)+'</td><td>'+spanV(dvR)+'</td><td>'+spanV('')+'</td><td>'+spanV('')+'</td><td>'+spanV('')+'</td><td>'+spanV('')+'</td><td class="ckcell">'+mark(false)+'</td><td class="ckcell">'+mark(false)+'</td><td>'+spanV('')+'</td><td class="sig-cell"></td></tr>'; } }
+      }
+      if(courseRows){
+        secHtml+='<div class="t3-wrap"><table class="t3"><colgroup>'
+          +'<col style="width:4%"><col style="width:5%"><col style="width:5%"><col style="width:6%"><col style="width:10%"><col style="width:9%"><col style="width:13%"><col style="width:9%"><col style="width:8%"><col style="width:11%"><col style="width:20%">'
+          +'</colgroup><thead><tr>'
+          +'<th>印</th><th>月</th><th>日</th><th>星期</th><th>節次或全日</th><th>班級</th><th>科目<br>（整日請寫包班）</th><th>鐘點費<br>由總務處轉</th><th>鐘點費<br>自理</th><th>鐘點費或日薪金額</th><th>代理（課）<br>教師簽名</th>'
+          +'</tr></thead><tbody>'+courseRows+'</tbody></table></div>';
+      }
+      secHtml+='</div>';
+      var dayWrap=clone.querySelector('#daySections');
+      if(dayWrap){ while(dayWrap.firstChild) dayWrap.removeChild(dayWrap.firstChild); dayWrap.outerHTML=secHtml; }
+      else{ clone.querySelectorAll('.day-sec').forEach(function(sx){ if(sx.parentNode) sx.parentNode.removeChild(sx); }); }
       var prows=clone.querySelectorAll('.prow');
       if(prows.length>=2){
         prows[0].textContent='自 '+fmtD(start)+' 起';
