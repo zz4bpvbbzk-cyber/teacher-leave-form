@@ -1070,7 +1070,7 @@
       var secHtml='<div class="day-sec"><div class="day-head">第 '+(di+1)+' 天：'+(dday.getMonth()+1)+' 月 '+dday.getDate()+' 日（週'+dcR+'）';
       var courseRows='';
       function spanV(v2,emptyU){ var t2=String(v2==null?'':v2); return t2!==''?('<span style="display:inline-block;min-width:1.6em;text-align:center;vertical-align:middle;line-height:1.4;">'+t2.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</span>'):('<span style="display:inline-block;min-width:1.6em;'+(emptyU?'':'')+'"></span>'); }
-      function mark(c2){ return '<span style="display:inline-block;width:12px;height:12px;border:1px solid #000;text-align:center;line-height:12px;font-size:9px;font-weight:700;padding:0;margin:2px 3px 0 0;box-sizing:border-box;vertical-align:top;background:'+(c2?'#000;color:#fff;':'#fff;')+'">'+(c2?'✓':'')+'</span>'; }
+      function mark(c2){ return '<span style="display:inline-block;width:12px;height:12px;border:1px solid #000;text-align:center;line-height:12px;font-size:10px;font-weight:700;padding:0;margin:2px 3px 0 0;box-sizing:border-box;vertical-align:top;background:#fff;color:#000">'+(c2?'✓':'')+'</span>'; }
       function snapRowFor(mv2,dv2,want){
         for(var g=0;g<400;g++){ var b='c'+g+'_';
           if(snap2[b+'m']===undefined&&snap2[b+'d']===undefined&&snap2[b+'period']===undefined) continue;
