@@ -1,0 +1,52 @@
+[
+ {
+  "case": "single-day",
+  "pages": 1,
+  "vectorKB": 122.7,
+  "perPageKB": 122.7,
+  "v88MB": 30.2,
+  "embeddedFonts": 2,
+  "ok": true,
+  "issues": []
+ },
+ {
+  "case": "multi-weekend",
+  "pages": 6,
+  "vectorKB": 171.8,
+  "perPageKB": 28.6,
+  "v88MB": 196.1,
+  "embeddedFonts": 2,
+  "ok": true,
+  "issues": []
+ },
+ {
+  "case": "manual-teacher",
+  "pages": 1,
+  "vectorKB": 121.9,
+  "perPageKB": 121.9,
+  "v88MB": 30.2,
+  "embeddedFonts": 2,
+  "ok": true,
+  "issues": []
+ },
+ {
+  "case": "fifteen-days",
+  "pages": 15,
+  "vectorKB": 265.3,
+  "perPageKB": 17.7,
+  "v88MB": 486.2,
+  "embeddedFonts": 2,
+  "ok": true,
+  "issues": []
+ },
+ {
+  "case": "rare-char",
+  "pages": 1,
+  "vectorKB": 123.7,
+  "perPageKB": 123.7,
+  "v88MB": 30.2,
+  "embeddedFonts": 2,
+  "ok": true,
+  "issues": []
+ }
+]
