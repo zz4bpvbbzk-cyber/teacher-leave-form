@@ -1,0 +1,47 @@
+[
+ {
+  "test": "1 驗證：空白表單擋下",
+  "ok": true,
+  "info": "請選擇「填寫日期」（月、日），請填寫「請假教師」姓名，請假期間請選擇完整（起訖的年月日與時、分都要選），請在「假別」至少"
+ },
+ {
+  "test": "2 驗證：至早於自擋下",
+  "ok": true,
+  "info": "「至」的時間需晚於「自」——例如請 15:00～16:00，請將「至」的時刻改為 16 時 0 分"
+ },
+ {
+  "test": "3 自動儲存＋隱私 modal＋還原",
+  "ok": true,
+  "info": "saved=吳敏惠 modal=true restored=吳敏惠"
+ },
+ {
+  "test": "4 字型載入失敗→自動退回截圖版",
+  "ok": true,
+  "info": "data:image/png;base64,"
+ },
+ {
+  "test": "5 iPhone 分享選單收到 PDF，分享成功後才觸發事件",
+  "ok": true,
+  "info": "{\"s\":{\"name\":\"1202吳敏惠請假課務處理單_077.pdf\",\"type\":\"application/pdf\",\"size\":125732,\"evBefore\":0},\"ev\":[\"saved\"]}"
+ },
+ {
+  "test": "6 Android 備援視窗（blob 連結），點下載才觸發事件",
+  "ok": true,
+  "info": "{\"href\":\"blob:\",\"dl\":\"1202吳敏惠請假課務處理單_077.pdf\",\"evBefore\":0} evAfter=1"
+ },
+ {
+  "test": "7 取號失敗→略過編號，檔名不帶流水號",
+  "ok": true,
+  "info": "1202吳敏惠請假課務處理單.pdf"
+ },
+ {
+  "test": "8 缺字（emoji/罕用字）→ 自動退回截圖版",
+  "ok": true,
+  "info": "data:image/png;base64,"
+ },
+ {
+  "test": "9 假別「其他」限 8 字（輸入擋、超長舊資料下載時擋）",
+  "ok": true,
+  "info": "typed=八七六五四三二一 toast=假別「其他（ ）」請精簡為 8 個字以內"
+ }
+]

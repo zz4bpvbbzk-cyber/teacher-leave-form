@@ -7,11 +7,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>新興國小｜教師請假課務／級務處理單（線上填寫）</title>
+<!-- v89：方案A 向量化 PDF（pdf-vector.js；PDF_ENGINE 可切回 v88 截圖版） -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@400;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+<script src="pdf-vector.js"></script>
 <style>
   :root{
     --paper:#ffffff;
@@ -445,6 +447,8 @@
   #pdfDocWrap .sign-space{height:34px}
   #pdfDocWrap .t3 td{height:auto;padding:3px 4px}
   #pdfDocWrap .t3 td .pdf-val-empty{min-width:1em}
+  /* v89 向量版 PDF：離屏排版改用與 PDF 內嵌相同的字型（pdf-vector.js 載入），量到的位置才會與 PDF 一致 */
+  #pdfDocWrap.pdf-vec,#pdfDocWrap.pdf-vec *{font-family:"PdfVecSans",sans-serif !important}
 </style>
 </head>
 <body>
@@ -528,7 +532,7 @@
             <label class="ck"><input data-key="type9" type="checkbox"><span class="box"></span><span class="txt">休假（課務自理）</span></label>
             <label class="ck"><input data-key="type10" type="checkbox"><span class="box"></span><span class="txt">補休假（課務自理）</span></label>
             <label class="ck"><input data-key="type11" type="checkbox"><span class="box"></span><span class="txt">病假或生理假（課務自理）</span></label>
-            <label class="ck"><input data-key="type12" type="checkbox"><span class="box"></span><span class="txt">其他（<input data-key="typeOther" class="w6" type="text">）</span></label>
+            <label class="ck"><input data-key="type12" type="checkbox"><span class="box"></span><span class="txt">其他（<input data-key="typeOther" class="w6" type="text" maxlength="8" placeholder="限8字">）</span></label>
           </div>
         </td>
         <td class="t1-reason" style="width:22%">
@@ -1157,6 +1161,16 @@
     }
   }
   var LAST_DAYLIST=[];
+  /* ===== PDF 產生方式切換（v89 方案 A）=====
+   * 'vector'：jsPDF 原生向量繪製（pdf-vector.js，每頁約數十 KB，文字可選取）
+   * 'raster'：v88 原版 html2canvas 截圖（每頁約 30MB）——要退回舊版，把下一行改成 'raster' 即可
+   * 測試時也可用網址參數臨時切換：?pdf=raster 或 ?pdf=vector                                  */
+  var PDF_ENGINE='vector';
+  try{ var _pq=/[?&]pdf=(vector|raster)\b/.exec(location.search); if(_pq) PDF_ENGINE=_pq[1]; }catch(_){}
+  function buildPdfDocVector(sheets){
+    // sheets = buildPdfDoc() 的每日副本（課務明細/時數/日期/流水號皆由 v88 原邏輯產生，此處只負責繪製）
+    return window.PdfVector.render(sheets,{title:'教師請假課務處理單'});
+  }
   var pendingDoc=null;
   var zoomLv=1;
   function fitZoom(){
@@ -1347,8 +1361,12 @@
     if(v.duty===false) msgs.push('已勾選「晨光、午餐、午休及下課級務代理人」，請填寫代理人姓名');
     if(v.sub===false) msgs.push('已勾選「自行尋覓代課教師」，請填寫代課教師姓名');
     if(!v.fee) msgs.push('課務明細 '+v.feeRows.join('、')+' 的「鐘點費」請擇一勾選');
+    // v89：假別「其他（ ）」限 8 字，PDF 上才不會折行（maxlength 擋輸入；此處擋舊版自動儲存還原的長字串）
+    var tOth=document.querySelector('[data-key="typeOther"]');
+    if(tOth && Array.from(String(tOth.value||'').trim()).length>8) msgs.push('假別「其他（ ）」請精簡為 8 個字以內');
     if(msgs.length){ showToast(msgs.join('，')); return; }
-    if(typeof html2canvas==='undefined'||typeof jspdf==='undefined'){ showToast('PDF 功能載入中，請稍候再試'); return; }
+    var useVector=(PDF_ENGINE==='vector'&&!!window.PdfVector);
+    if(typeof jspdf==='undefined'||(!useVector&&typeof html2canvas==='undefined')){ showToast('PDF 功能載入中，請稍候再試'); return; }
     showToast('正在產生 PDF…');
     var body=document.body;
     body.classList.add('pdf-capture');
@@ -1364,6 +1382,40 @@
       });
     })
     .then(function(sheets){
+      if(useVector){
+        return buildPdfDocVector(sheets).then(function(out){
+          var wr0=document.getElementById('pdfDocWrap'); if(wr0&&wr0.parentNode) wr0.parentNode.removeChild(wr0);
+          return out;
+        },function(err){
+          // 向量版失敗（例如字型下載失敗）→ 自動退回 v88 截圖版，老師仍拿得到假單
+          console.warn('向量版 PDF 失敗，改用截圖版：',err);
+          if(typeof html2canvas==='undefined') throw err;
+          useVector=false;
+          var wr1=document.getElementById('pdfDocWrap'); if(wr1) wr1.classList.remove('pdf-vec');
+          return rasterCapture(sheets);
+        });
+      }
+      return rasterCapture(sheets);
+    })
+    .then(function(canvases){
+      if(useVector){ body.classList.remove('pdf-capture'); showPreview(canvases.previews,canvases.doc); return; }
+      rasterToPdf(canvases);
+    })
+    .catch(function(err){
+      body.classList.remove('pdf-capture');
+      var why;
+      try{
+        if(!err) why='null/undefined';
+        else if(typeof err==='string') why=err;
+        else if(err.message) why=err.message;
+        else if(err.name) why=err.name;
+        else why=String(err);
+      }catch(_){ why='無法讀取錯誤內容'; }
+      showToast('PDF 產生失敗：'+why.slice(0,60)+'。請先強制重整頁面(Ctrl+Shift+R)再試一次');
+      console.error('PDF生成錯誤:',err);
+    });
+    // ---- v88 截圖版（原封不動搬進函式，供 'raster' 模式與向量版失敗時退回使用）----
+    function rasterCapture(sheets){
       var canvases=[];
       var wr=document.getElementById('pdfDocWrap');
       var chain=Promise.resolve();
@@ -1380,8 +1432,8 @@
         });
       });
       return chain.then(function(){ if(wr.parentNode) wr.parentNode.removeChild(wr); return canvases; });
-    })
-    .then(function(canvases){
+    }
+    function rasterToPdf(canvases){
       var doc=new jspdf.jsPDF({orientation:'portrait',unit:'mm',format:'a4'});
       var imgs=[];
       canvases.forEach(function(canvas,i){
@@ -1398,20 +1450,7 @@
       });
       body.classList.remove('pdf-capture');
       showPreview(imgs,doc);
-    })
-    .catch(function(err){
-      body.classList.remove('pdf-capture');
-      var why;
-      try{
-        if(!err) why='null/undefined';
-        else if(typeof err==='string') why=err;
-        else if(err.message) why=err.message;
-        else if(err.name) why=err.name;
-        else why=String(err);
-      }catch(_){ why='無法讀取錯誤內容'; }
-      showToast('PDF 產生失敗：'+why.slice(0,60)+'。請先強制重整頁面(Ctrl+Shift+R)再試一次');
-      console.error('PDF生成錯誤:',err);
-    });
+    }
   });
 
   function periodErrorCheck(){
@@ -1441,6 +1480,8 @@
     showToast('已清除所有資料');
   });
 
+  function warmPdfFonts(){ if(PDF_ENGINE==='vector'&&window.PdfVector){ try{ window.PdfVector.preload().catch(function(){}); }catch(_){} } }
+  document.addEventListener('focusin',function(e){ if(e.target&&e.target.matches&&e.target.matches('[data-key]')) warmPdfFonts(); },{once:true});
   document.addEventListener('change',function(e){
     if(!e.target.matches('[data-key]')) return;
     if(e.target.type==='checkbox'){

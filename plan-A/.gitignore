@@ -1,0 +1,5 @@
+node_modules/
+# v88 截圖版樣本每份 30–500MB，不進 git（執行 node run-test.js --engine=raster 可重新產生）
+samples/raster-*.pdf
+# compare.js 每次重新轉出的逐頁 PNG
+samples/png/

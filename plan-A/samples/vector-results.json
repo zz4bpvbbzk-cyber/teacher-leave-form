@@ -1,0 +1,62 @@
+[
+ {
+  "case": "single-day",
+  "ok": true,
+  "filename": "1202吳敏惠請假課務處理單_041.pdf",
+  "out": "samples/vector-single-day.pdf",
+  "bytes": 125624,
+  "previewPages": 1,
+  "msToPreview": 764,
+  "events": "serial-request > saved > download",
+  "posts": 1,
+  "postRows": 2
+ },
+ {
+  "case": "multi-weekend",
+  "ok": true,
+  "filename": "1127林雅萍請假課務處理單_042.pdf",
+  "out": "samples/vector-multi-weekend.pdf",
+  "bytes": 175983,
+  "previewPages": 6,
+  "msToPreview": 1135,
+  "events": "serial-request > saved > download",
+  "posts": 1,
+  "postRows": 19
+ },
+ {
+  "case": "manual-teacher",
+  "ok": true,
+  "filename": "1209測試代理請假課務處理單_043.pdf",
+  "out": "samples/vector-manual-teacher.pdf",
+  "bytes": 124876,
+  "previewPages": 1,
+  "msToPreview": 777,
+  "events": "serial-request > saved > download",
+  "posts": 1,
+  "postRows": 2
+ },
+ {
+  "case": "fifteen-days",
+  "ok": true,
+  "filename": "1214陳嘉湧請假課務處理單_044.pdf",
+  "out": "samples/vector-fifteen-days.pdf",
+  "bytes": 271617,
+  "previewPages": 15,
+  "msToPreview": 1759,
+  "events": "serial-request > saved > download",
+  "posts": 1,
+  "postRows": 72
+ },
+ {
+  "case": "rare-char",
+  "ok": true,
+  "filename": "1210邱瀞慧請假課務處理單_045.pdf",
+  "out": "samples/vector-rare-char.pdf",
+  "bytes": 126648,
+  "previewPages": 1,
+  "msToPreview": 769,
+  "events": "serial-request > saved > download",
+  "posts": 1,
+  "postRows": 2
+ }
+]
