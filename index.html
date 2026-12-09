@@ -544,6 +544,7 @@
               <td class="t1p-main">
                 <div class="prow">自 <select data-key="sY"></select> 年 <select data-key="sM"></select> 月 <select data-key="sD"></select> 日 <select data-key="sH"></select> 時 <select data-key="sMin"></select> 分 起</div>
                 <div class="prow">至 <select data-key="eY"></select> 年 <select data-key="eM"></select> 月 <select data-key="eD"></select> 日 <select data-key="eH"></select> 時 <select data-key="eMin"></select> 分 止</div>
+                <div id="periodHint" style="font-size:11px;margin-top:2px;color:#666"></div>
               </td>
               <td class="t1p-total-label">日（時）數<br>共計</td>
               <td class="t1p-total-value"><span id="totalDisplay">＿ 日 ＿ 時</span></td>
@@ -903,6 +904,16 @@
     var sY=v('sY'),sM=v('sM'),sD=v('sD'),sH=v('sH')||'0',sMin=v('sMin')||'0';
     var eY=v('eY'),eM=v('eM'),eD=v('eD'),eH=v('eH')||'0',eMin=v('eMin')||'0';
     var disp=document.getElementById('totalDisplay');
+    var ph=document.getElementById('periodHint');
+    function hint(txt,bad){ if(ph){ ph.textContent=txt; ph.style.color=bad?'#b3402e':'#1a7a3a'; } }
+    var inc=['sY','sM','sD','sH','sMin','eY','eM','eD','eH','eMin'].some(function(k){ return v(k)===''; });
+    if(inc){ hint('⚠ 請假期間尚未選完整（起訖的年月日與時、分都要選）',true); }
+    else{
+      var ds2=new Date(+sY,+sM-1,+sD,+sH,+sMin), de2=new Date(+eY,+eM-1,+eD,+eH,+eMin);
+      var p2=function(n){ return ('0'+n).slice(-2); };
+      if(de2<ds2){ hint('⚠ 「至」需晚於「自」——若只想請部分時段（如 15:00～16:00），請將「至」的時刻改為 16 時 0 分',true); }
+      else{ hint('✓ 目前請假時段：'+(+sM)+'/'+(+sD)+' '+p2(sH)+':'+p2(sMin)+' ～ '+(+eM)+'/'+(+eD)+' '+p2(eH)+':'+p2(eMin),false); }
+    }
     if(!sY||!sM||!sD||!eY||!eM||!eD){ disp.textContent='＿ 日 ＿ 時'; return; }
     var start=new Date(+sY,+sM-1,+sD,+sH,+sMin);
     var end=new Date(+eY,+eM-1,+eD,+eH,+eMin);
@@ -992,9 +1003,7 @@
     var start=mdate(sv2('sY'),sv2('sM'),sv2('sD'),sv2('sH'),sv2('sMin'));
     var end=mdate(sv2('eY'),sv2('eM'),sv2('eD'),sv2('eH'),sv2('eMin'));
     if(!start||!end||isNaN(start)||isNaN(end)||end<start){
-      var now=new Date();
-      start=new Date(now.getFullYear(),now.getMonth(),now.getDate(),8,0,0);
-      end=new Date(now.getFullYear(),now.getMonth(),now.getDate(),16,0,0);
+      throw new Error('請假期間未填完整或「至」未晚於「自」，請修正起訖時間後再下載');
     }
     var dayList=[];
     var cur=new Date(start.getFullYear(),start.getMonth(),start.getDate());
@@ -1331,7 +1340,8 @@
     var msgs=[];
     if(!v.dateOk) msgs.push('請選擇「填寫日期」（月、日）');
     if(!v.tnOk) msgs.push('請填寫「請假教師」姓名');
-    if(v.period===false) msgs.push('請假期間「結束時間」不能早於「開始時間」');
+    if(v.period===null) msgs.push('請假期間請選擇完整（起訖的年月日與時、分都要選）');
+    if(v.period===false) msgs.push('「至」的時間需晚於「自」——例如請 15:00～16:00，請將「至」的時刻改為 16 時 0 分');
     if(!v.leave) msgs.push('請在「假別」至少勾選一項');
     if(!v.opt) msgs.push('請在「課務／級務處理方式」至少勾選一項');
     if(v.duty===false) msgs.push('已勾選「晨光、午餐、午休及下課級務代理人」，請填寫代理人姓名');
