@@ -38,5 +38,10 @@
   "test": "8 缺字（emoji/罕用字）→ 自動退回截圖版",
   "ok": true,
   "info": "data:image/png;base64,"
+ },
+ {
+  "test": "9 假別「其他」限 8 字（輸入擋、超長舊資料下載時擋）",
+  "ok": true,
+  "info": "typed=八七六五四三二一 toast=假別「其他（ ）」請精簡為 8 個字以內"
  }
 ]

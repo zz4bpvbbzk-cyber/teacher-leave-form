@@ -1,0 +1,14 @@
+[
+ {
+  "case": "multi-weekend",
+  "ok": true,
+  "filename": "1127林雅萍請假課務處理單_042.pdf",
+  "out": "samples/raster-multi-weekend.pdf",
+  "bytes": 196208625,
+  "previewPages": 6,
+  "msToPreview": 7253,
+  "events": "serial-request > saved > download",
+  "posts": 1,
+  "postRows": 19
+ }
+]

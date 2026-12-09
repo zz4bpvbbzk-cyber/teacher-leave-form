@@ -532,7 +532,7 @@
             <label class="ck"><input data-key="type9" type="checkbox"><span class="box"></span><span class="txt">休假（課務自理）</span></label>
             <label class="ck"><input data-key="type10" type="checkbox"><span class="box"></span><span class="txt">補休假（課務自理）</span></label>
             <label class="ck"><input data-key="type11" type="checkbox"><span class="box"></span><span class="txt">病假或生理假（課務自理）</span></label>
-            <label class="ck"><input data-key="type12" type="checkbox"><span class="box"></span><span class="txt">其他（<input data-key="typeOther" class="w6" type="text">）</span></label>
+            <label class="ck"><input data-key="type12" type="checkbox"><span class="box"></span><span class="txt">其他（<input data-key="typeOther" class="w6" type="text" maxlength="8" placeholder="限8字">）</span></label>
           </div>
         </td>
         <td class="t1-reason" style="width:22%">
@@ -1361,6 +1361,9 @@
     if(v.duty===false) msgs.push('已勾選「晨光、午餐、午休及下課級務代理人」，請填寫代理人姓名');
     if(v.sub===false) msgs.push('已勾選「自行尋覓代課教師」，請填寫代課教師姓名');
     if(!v.fee) msgs.push('課務明細 '+v.feeRows.join('、')+' 的「鐘點費」請擇一勾選');
+    // v89：假別「其他（ ）」限 8 字，PDF 上才不會折行（maxlength 擋輸入；此處擋舊版自動儲存還原的長字串）
+    var tOth=document.querySelector('[data-key="typeOther"]');
+    if(tOth && Array.from(String(tOth.value||'').trim()).length>8) msgs.push('假別「其他（ ）」請精簡為 8 個字以內');
     if(msgs.length){ showToast(msgs.join('，')); return; }
     var useVector=(PDF_ENGINE==='vector'&&!!window.PdfVector);
     if(typeof jspdf==='undefined'||(!useVector&&typeof html2canvas==='undefined')){ showToast('PDF 功能載入中，請稍候再試'); return; }

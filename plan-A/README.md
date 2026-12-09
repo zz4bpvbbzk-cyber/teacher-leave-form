@@ -8,7 +8,7 @@
 | `fonts/NotoSansTC-Regular-tw.ttf`（新，4.8MB） | Noto Sans TC Regular，子集：Big5/CP950 全字集＋index.html 所有用字（含「瀞」）。jsPDF 只嵌入實際用到的字。 |
 | `fonts/NotoSansTC-Bold-form.ttf`（新，95KB） | Noto Sans TC Bold，只含表單標題字與課表 27 位老師姓名用字；缺字自動以 Regular＋描邊加粗。 |
 | `fonts/OFL.txt`（新） | 字型授權（SIL Open Font License 1.1）。 |
-| `index.html` | ① 載入 `pdf-vector.js`；② 新增 `PDF_ENGINE` 切換與 `buildPdfDocVector()`；③ 下載流程依切換走向量或 v88 截圖（v88 截圖程式碼原封不動搬進 `rasterCapture()/rasterToPdf()`）；④ 向量版失敗自動退回截圖版；⑤ 首次點欄位時預載字型。`buildPdfDoc()`、課務明細、時數計算、取號、檔名、下載與事件邏輯都沒有改。 |
+| `index.html` | ⓪ 假別「其他（ ）」限 8 字（輸入框 maxlength＋下載前驗證擋舊資料），PDF 上不折行；① 載入 `pdf-vector.js`；② 新增 `PDF_ENGINE` 切換與 `buildPdfDocVector()`；③ 下載流程依切換走向量或 v88 截圖（v88 截圖程式碼原封不動搬進 `rasterCapture()/rasterToPdf()`）；④ 向量版失敗自動退回截圖版；⑤ 首次點欄位時預載字型。`buildPdfDoc()`、課務明細、時數計算、取號、檔名、下載與事件邏輯都沒有改。 |
 
 ## 怎麼切換新舊版
 
@@ -34,13 +34,13 @@ node flow-test.js                 # 表單流程回歸：驗證、隱私 modal�
 | 案例 | 頁數 | 向量版 | v88 截圖版 |
 |---|---|---|---|
 | single-day：吳敏惠 12/2 全天，一列取消「印」 | 1 | 123 KB | 30.2 MB |
-| multi-weekend：林雅萍 11/27 10:00 ～ 12/4 15:00（跨週末） | 6 | 172 KB | 196 MB |
+| multi-weekend：林雅萍 11/27 10:00 ～ 12/4 15:00（跨週末；「其他」填滿 8 個全形字，確認不折行） | 6 | 172 KB | 196 MB |
 | manual-teacher：不在課表名單，手動 2 列＋5 列不印 | 1 | 122 KB | 30.2 MB |
 | fifteen-days：陳嘉湧 12/14 ～ 1/1（15 個工作天） | 15 | 265 KB | 486 MB |
 | rare-char：邱瀞慧（Big5 外的字）＋事由含「」・～ | 1 | 124 KB | 30.2 MB |
 
 - `compare.js`：五個案例每頁副本文字與勾選數和 v88 完全一致；向量 PDF 抽得出全部文字（可選取、可搜尋）；字型內嵌；PDF 內沒有任何點陣圖。
-- `flow-test.js`：8 項全過。
+- `flow-test.js`：9 項全過（含「其他」限 8 字）。
 - 事件時序與 v88 相同：取號 → 產生 → 下載 → `leaveform-pdf-saved`（手機為分享成功／按下載鈕後才觸發）。
 - 逐頁對照圖：`samples/side-by-side/`（左 v88、右向量版）。
 

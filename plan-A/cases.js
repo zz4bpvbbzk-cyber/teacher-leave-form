@@ -11,7 +11,7 @@ module.exports = [
   },
   { // 多日跨週末 11/30(一)~12/4(五)，再加週末前後；部分時段：首日 10:00 起、末日 15:00 止
     name: 'multi-weekend', teacher: '林雅萍', fill: [11, 28], start: [2026, 11, 27, 10, 0], end: [2026, 12, 4, 15, 0],
-    types: [2, 12], typeOther: '研習（含「教師專業」・課程）', reason: '奉派參加教育局研習（11/27～12/4），附公文。', opts: [2, 5], subTeacher: '王小明',
+    types: [2, 12], typeOther: '「全國」專業研習', reason: '奉派參加教育局研習（11/27～12/4），附公文。', opts: [2, 5], subTeacher: '王小明',
     rowDefault: { fee: 1, amt: '400' },
     rows: [ { m: 12, d: 1, period: '*', fee: 2, amt: '' } ], serial: '042'
   },

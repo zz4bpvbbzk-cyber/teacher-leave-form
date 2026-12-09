@@ -6,7 +6,7 @@
   "out": "samples/vector-single-day.pdf",
   "bytes": 125624,
   "previewPages": 1,
-  "msToPreview": 790,
+  "msToPreview": 764,
   "events": "serial-request > saved > download",
   "posts": 1,
   "postRows": 2
@@ -16,9 +16,9 @@
   "ok": true,
   "filename": "1127林雅萍請假課務處理單_042.pdf",
   "out": "samples/vector-multi-weekend.pdf",
-  "bytes": 175946,
+  "bytes": 175983,
   "previewPages": 6,
-  "msToPreview": 1171,
+  "msToPreview": 1135,
   "events": "serial-request > saved > download",
   "posts": 1,
   "postRows": 19
@@ -30,7 +30,7 @@
   "out": "samples/vector-manual-teacher.pdf",
   "bytes": 124876,
   "previewPages": 1,
-  "msToPreview": 758,
+  "msToPreview": 777,
   "events": "serial-request > saved > download",
   "posts": 1,
   "postRows": 2
@@ -54,7 +54,7 @@
   "out": "samples/vector-rare-char.pdf",
   "bytes": 126648,
   "previewPages": 1,
-  "msToPreview": 780,
+  "msToPreview": 769,
   "events": "serial-request > saved > download",
   "posts": 1,
   "postRows": 2

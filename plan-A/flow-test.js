@@ -8,6 +8,7 @@
  *  6. 手機（模擬 Android，分享不可用）→ showAndroidSave 備援視窗，點按鈕才觸發事件
  *  7. 取號失敗 → 重試/略過 modal，略過後檔名不帶編號
  *  8. 事由含字型沒有的字（emoji、罕用字）→ 自動退回截圖版
+ *  9. 假別「其他（ ）」限 8 字
  * 用法：node flow-test.js
  */
 const fs = require('fs'), path = require('path'), http = require('http');
@@ -157,6 +158,18 @@ const toast = page => page.$eval('#toast', t => t.textContent);
   let ok8 = true; try { await waitModal(page, 90000); } catch (e) { ok8 = false; }
   const src8 = ok8 ? await page.$eval('#pdfImg img', i => i.src.slice(0, 22)) : await toast(page);
   check('8 缺字（emoji/罕用字）→ 自動退回截圖版', ok8 && src8.startsWith('data:image/png'), src8);
+  await page.close();
+
+  // 9 假別「其他」限 8 字：輸入框 maxlength=8；舊資料還原的超長字串在下載時擋下
+  page = await open(browser, port);
+  await page.evaluate(() => localStorage.clear()); await page.reload({ waitUntil: 'networkidle0' });
+  await page.evaluate(fillForm, Object.assign({}, base, { types: [12] }));
+  await page.click('[data-key="typeOther"]'); await page.keyboard.type('一二三四五六七八九十');
+  const typed = await page.$eval('[data-key="typeOther"]', e => e.value);
+  await page.evaluate(() => { const e = document.querySelector('[data-key="typeOther"]'); e.value = '奉派參加教育局專業研習'; e.dispatchEvent(new Event('change', { bubbles: true })); });
+  await page.$eval('#pdfBtn', b => b.click()); await new Promise(r => setTimeout(r, 600));
+  const t9 = await toast(page);
+  check('9 假別「其他」限 8 字（輸入擋、超長舊資料下載時擋）', Array.from(typed).length === 8 && /8 個字以內/.test(t9) && await page.$eval('#pdfModal', m => m.style.display) !== 'flex', `typed=${typed} toast=${t9.slice(0, 30)}`);
   await page.close();
 
   await browser.close(); srv.close();
