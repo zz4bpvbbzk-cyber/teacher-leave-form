@@ -7,7 +7,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>新興國小｜教師請假課務／級務處理單（線上填寫）</title>
-<!-- v89：方案A 向量化 PDF（pdf-vector.js；PDF_ENGINE 可切回 v88 截圖版） -->
+<!-- v90：方案A 向量化 PDF（pdf-vector.js；PDF_ENGINE 可切回 v88 截圖版） -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@400;600;700&display=swap" rel="stylesheet">
@@ -863,6 +863,7 @@
 
   /* ---- 隱私保護：偵測先前資料 ---- */
   function checkStoredPrivacy(){
+    if(window.__restoredFromUrl) return; // v90: 剛從另一瀏覽器帶過來的資料，就是本人，不彈隱私警示
     var ex=document.getElementById('privacyModal'); if(ex) return;
     var dirty=false;
     try{
@@ -1247,6 +1248,7 @@
       '<h3 style="margin:0 0 6px;font-size:18px;color:#1d4d8f">⬇ 下載假單</h3>'+
       '<div style="font-size:13px;color:#666;margin-bottom:14px">按下方按鈕即可下載 PDF（'+ef+'）</div>'+
       (url?'<a id="androidSaveBtn" href="'+url+'" download="'+ef+'" style="display:block;text-align:center;background:#1d4d8f;color:#fff;border-radius:8px;padding:12px;font-weight:700;font-size:16px;text-decoration:none;margin-bottom:12px">⬇ 點此下載假單</a>':'')+
+      '<span id="androidChromeBtn" style="display:block;text-align:center;background:#0a7a3a;color:#fff;border-radius:8px;padding:12px;font-weight:700;font-size:16px;cursor:pointer;margin-bottom:12px">🔁 帶著資料改用 Chrome 開啟（建議：可直接分享到 LINE）</span>'+
       '<div style="background:#f6f8fa;border-radius:8px;padding:10px 12px;font-size:13px;color:#444">'+
         '若點擊沒有反應，表示目前使用的瀏覽器（如 LINE 內建瀏覽器）不允許下載檔案——請複製本頁網址，改用 <b>Chrome</b> 開啟後再按「下載假單」即可。'+
       '</div>'+
@@ -1256,6 +1258,16 @@
     var b=document.getElementById('androidSaveBtn');
     if(b){ b.addEventListener('click',function(){ try{window.dispatchEvent(new Event('leaveform-pdf-saved'));}catch(_){ } showToast('已開始下載，請至通知列或「下載」查看'); }); }
     document.getElementById('androidSaveClose').onclick=function(){ try{box.parentNode.removeChild(box);}catch(_){ } };
+    // v90: LINE 內建瀏覽器無法分享檔案 → 把整份表單資料帶到 Chrome，用系統分享選單傳 LINE
+    var cb=document.getElementById('androidChromeBtn');
+    if(cb){ cb.addEventListener('click',function(){
+      var st=''; try{ st=JSON.stringify(collect()); }catch(_){}
+      var b64='';
+      try{ b64=btoa(unescape(encodeURIComponent(st))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); }catch(_){}
+      var base=location.origin+location.pathname+(b64?('?restore='+b64):'');
+      var intent=base.replace(/^https:/,'intent:')+'#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url='+encodeURIComponent(base)+';end';
+      try{ location.href=intent; }catch(_){ location.href=base; }
+    }); }
     box.onclick=function(e){ if(e.target===box){ try{box.parentNode.removeChild(box);}catch(_){ } } };
   }
   function showIosGuide(){
@@ -1517,6 +1529,19 @@
     }); }
   }catch(_){}
   buildSections(true);
+  (function(){ /* v90: 從 URL ?restore= 還原（LINE 內建瀏覽器 → Chrome 跨瀏覽器帶資料） */
+    try{
+      var _rm=/[?&]restore=([A-Za-z0-9_-]+)/.exec(location.search);
+      if(_rm){
+        var _b64=_rm[1].replace(/-/g,'+').replace(/_/g,'/');
+        while(_b64.length%4) _b64+='=';
+        var _json=decodeURIComponent(escape(atob(_b64)));
+        var _d=JSON.parse(_json);
+        if(_d&&typeof _d==='object'){ try{ localStorage.setItem(STORE_KEY,_json); }catch(_){} window.__restoredFromUrl=true; }
+        try{ history.replaceState(null,'',location.pathname); }catch(_){}
+      }
+    }catch(_){}
+  })();
   load();
   try{ (function(){ var g=function(k){ var el=document.querySelector('[data-key="'+k+'"]'); return el?el.value:''; }; END_TOUCHED=['Y','M','D','H','Min'].some(function(s){ return g('e'+s)!==g('s'+s); }); })(); }catch(_){}
   BOOTED=true;
