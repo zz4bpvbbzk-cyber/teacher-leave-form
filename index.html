@@ -7,7 +7,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>新興國小｜教師請假課務／級務處理單（線上填寫）</title>
-<!-- v90：方案A 向量化 PDF（pdf-vector.js；PDF_ENGINE 可切回 v88 截圖版） -->
+<!-- v91：方案A 向量化 PDF（pdf-vector.js；PDF_ENGINE 可切回 v88 截圖版） -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@400;600;700&display=swap" rel="stylesheet">
@@ -1539,6 +1539,18 @@
         var _d=JSON.parse(_json);
         if(_d&&typeof _d==='object'){ try{ localStorage.setItem(STORE_KEY,_json); }catch(_){} window.__restoredFromUrl=true; }
         try{ history.replaceState(null,'',location.pathname); }catch(_){}
+      }
+    }catch(_){}
+  })();
+  (function(){ /* v91: Android LINE 內建瀏覽器 → 一進頁面就自動帶資料跳 Chrome（*_fb=1 防循環；Chrome 不會觸發） */
+    try{
+      var ua=navigator.userAgent||'';
+      if(/Android/i.test(ua)&&/LINE/i.test(ua)&&!/[?&]_fb=/.test(location.search)&&!window.__restoredFromUrl){
+        var st2=''; try{ st2=localStorage.getItem(STORE_KEY)||''; }catch(_){}
+        var b62=''; try{ b62=btoa(unescape(encodeURIComponent(st2))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); }catch(_){}
+        var base2=location.origin+location.pathname+(b62?('?restore='+b62+'&_fb=1'):('?_fb=1&r='+Math.random()));
+        var intent2=base2.replace(/^https:/,'intent:')+'#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url='+encodeURIComponent(base2)+';end';
+        try{ location.href=intent2; }catch(_){ }
       }
     }catch(_){}
   })();
