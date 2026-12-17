@@ -576,7 +576,7 @@
           <div class="opt"><label class="ck"><input data-key="opt2" type="checkbox"><span class="box"></span><span class="txt">部分課程以代課教師代理</span></label></div>
           <div class="opt"><label class="ck"><input data-key="opt3" type="checkbox"><span class="box"></span><span class="txt">部分以調課處理，另填寫調課單</span></label></div>
           <div class="opt duty-agent">
-            <label class="ck"><input data-key="opt4" type="checkbox"><span class="box"></span><span class="txt"><strong>晨光、午餐、午休及下課級務代理人：</strong><input data-key="dutyAgent" type="text" placeholder="勾選後必填"></span></label>
+            <label class="ck"><input data-key="opt4" type="checkbox"><span class="box"></span><span class="txt"><strong>晨光、午餐、午休及下課級務代理人：</strong><input data-key="dutyAgent" type="text" placeholder="選填（未定可留白，屆時由代理人親簽）"></span></label>
             <div class="sig-line"><span class="sigline"></span>請代理人親簽</div>
           </div>
           <div class="opt sub-teacher-opt">
@@ -958,7 +958,7 @@
     var dateOk=fM && fM.value!=='' && fD && fD.value!=='';
     var o4=document.querySelector('[data-key="opt4"]'); var da=document.querySelector('[data-key="dutyAgent"]');
     var o5=document.querySelector('[data-key="opt5"]'); var stv=document.querySelector('[data-key="subTeacher"]');
-    var dutyOk=!o4||!o4.checked||(da&&da.value.trim()!=='');
+    var dutyOk=true; // v92: 晨光/午餐/午休代理人未定時可留白，屆時由代理人親簽
     var subOk=!o5||!o5.checked||(stv&&stv.value.trim()!=='');
     var feeOk=true, feeRows=[];
     Array.prototype.forEach.call(document.querySelectorAll('[data-key$="_fee1"]'),function(f1){
@@ -1370,7 +1370,6 @@
     if(v.period===false) msgs.push('「至」的時間需晚於「自」——例如請 15:00～16:00，請將「至」的時刻改為 16 時 0 分');
     if(!v.leave) msgs.push('請在「假別」至少勾選一項');
     if(!v.opt) msgs.push('請在「課務／級務處理方式」至少勾選一項');
-    if(v.duty===false) msgs.push('已勾選「晨光、午餐、午休及下課級務代理人」，請填寫代理人姓名');
     if(v.sub===false) msgs.push('已勾選「自行尋覓代課教師」，請填寫代課教師姓名');
     if(!v.fee) msgs.push('課務明細 '+v.feeRows.join('、')+' 的「鐘點費」請擇一勾選');
     // v89：假別「其他（ ）」限 8 字，PDF 上才不會折行（maxlength 擋輸入；此處擋舊版自動儲存還原的長字串）
